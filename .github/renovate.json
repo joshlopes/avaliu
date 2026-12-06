@@ -33,8 +33,7 @@
       "updateTypes": ["minor", "patch"]
     },
     {
-      "description": "Major updates for both frontend and backend",
-      "groupName": "All Major Updates",
+      "description": "Major updates: one PR per package or monorepo, so each can be fixed and merged alone",
       "enabled": true,
       "automerge": false,
       "updateTypes": ["major"]
