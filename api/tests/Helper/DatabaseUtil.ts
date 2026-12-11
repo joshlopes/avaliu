@@ -6,18 +6,21 @@ export default class DatabaseUtil {
     public static async truncateAllTables(prismaClient?: PrismaClient) {
         prismaClient = prismaClient ?? myContainer.get<PrismaClient>(TYPES.PrismaClient)
 
-        await prismaClient.$executeRaw`SET FOREIGN_KEY_CHECKS=0`;
-        await prismaClient.$executeRaw`TRUNCATE TABLE Class`;
-        await prismaClient.$executeRaw`TRUNCATE TABLE ClassStudent`;
-        await prismaClient.$executeRaw`TRUNCATE TABLE ClassSubjectTeacher`;
-        await prismaClient.$executeRaw`TRUNCATE TABLE EvaluationCategory`;
-        await prismaClient.$executeRaw`TRUNCATE TABLE EvaluationTopic`;
-        await prismaClient.$executeRaw`TRUNCATE TABLE EvaluationSubTopic`;
-        await prismaClient.$executeRaw`TRUNCATE TABLE Grade`;
-        await prismaClient.$executeRaw`TRUNCATE TABLE Student`;
-        await prismaClient.$executeRaw`TRUNCATE TABLE Subject`;
-        await prismaClient.$executeRaw`TRUNCATE TABLE Teacher`;
-
-        await prismaClient.$executeRaw`SET FOREIGN_KEY_CHECKS=1`;
+        // FOREIGN_KEY_CHECKS is session-scoped. Run every statement in one
+        // interactive transaction so all of them use the same pooled connection.
+        await prismaClient.$transaction(async (tx) => {
+            await tx.$executeRaw`SET FOREIGN_KEY_CHECKS=0`;
+            await tx.$executeRaw`TRUNCATE TABLE Class`;
+            await tx.$executeRaw`TRUNCATE TABLE ClassStudent`;
+            await tx.$executeRaw`TRUNCATE TABLE ClassSubjectTeacher`;
+            await tx.$executeRaw`TRUNCATE TABLE EvaluationCategory`;
+            await tx.$executeRaw`TRUNCATE TABLE EvaluationTopic`;
+            await tx.$executeRaw`TRUNCATE TABLE EvaluationSubTopic`;
+            await tx.$executeRaw`TRUNCATE TABLE Grade`;
+            await tx.$executeRaw`TRUNCATE TABLE Student`;
+            await tx.$executeRaw`TRUNCATE TABLE Subject`;
+            await tx.$executeRaw`TRUNCATE TABLE Teacher`;
+            await tx.$executeRaw`SET FOREIGN_KEY_CHECKS=1`;
+        })
     }
 }
