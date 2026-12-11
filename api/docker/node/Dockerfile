@@ -1,4 +1,4 @@
-FROM node:24.22.3-alpine as app_base
+FROM node:24.24.0-alpine as app_base
 
 RUN apk --no-cache add mariadb-client openssl
 
